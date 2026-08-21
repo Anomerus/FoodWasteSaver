@@ -17,6 +17,7 @@ dist-ssr
 !.vscode/extensions.json
 .idea
 node_modules/
+foodwastesaver-backend/uploads/
 .env
 .DS_Store
 *.suo
