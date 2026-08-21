@@ -1,0 +1,11 @@
+config:
+  target: "http://localhost:3000" # Change port if your backend uses a different one
+  phases:
+    - duration: 10
+      arrivalRate: 50
+      name: "Sustained traffic"
+scenarios:
+  - name: "Fetch map data"
+    flow:
+      - get:
+          url: "/api/map-data"

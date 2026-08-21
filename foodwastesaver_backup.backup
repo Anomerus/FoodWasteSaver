@@ -1,0 +1,514 @@
+--
+-- PostgreSQL database cluster dump
+--
+
+-- Started on 2026-06-26 09:11:52
+
+\restrict pKf2g8KNjUxLTwU8nMKGzWvXHsm65Xg2QjDU5C1EEeJExrHC3fNClU7n0WpgMdc
+
+SET default_transaction_read_only = off;
+
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+
+--
+-- Roles
+--
+
+CREATE ROLE postgres;
+ALTER ROLE postgres WITH SUPERUSER INHERIT CREATEROLE CREATEDB LOGIN REPLICATION BYPASSRLS PASSWORD 'SCRAM-SHA-256$4096:1MiacOok07v7TKPYDlVe2A==$yvSiZz5Zg8Djwa+/fF0Q/CNtt30E6yoLClGhg/6mUAU=:TOXxBexX+/p3DMd43ulqZh3fRAGA98YjYWohltF7t9c=';
+
+--
+-- User Configurations
+--
+
+
+
+
+
+
+
+
+\unrestrict pKf2g8KNjUxLTwU8nMKGzWvXHsm65Xg2QjDU5C1EEeJExrHC3fNClU7n0WpgMdc
+
+--
+-- Databases
+--
+
+--
+-- Database "template1" dump
+--
+
+\connect template1
+
+--
+-- PostgreSQL database dump
+--
+
+\restrict IXcwqqDb48fUa6CHsgOFZanLgwn3VxpI6f5NGmWQXYTro2vpop3kmzf5nG1cbsK
+
+-- Dumped from database version 18.1
+-- Dumped by pg_dump version 18.1
+
+-- Started on 2026-06-26 09:11:52
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+-- Completed on 2026-06-26 09:11:52
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict IXcwqqDb48fUa6CHsgOFZanLgwn3VxpI6f5NGmWQXYTro2vpop3kmzf5nG1cbsK
+
+--
+-- Database "postgres" dump
+--
+
+\connect postgres
+
+--
+-- PostgreSQL database dump
+--
+
+\restrict kd1ESDuQZLYwgfMqhWmmhzB66qQoSEjKppuve6HgRLn0LaevgvbYI8v4Ej8Ax87
+
+-- Dumped from database version 18.1
+-- Dumped by pg_dump version 18.1
+
+-- Started on 2026-06-26 09:11:52
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- TOC entry 224 (class 1259 OID 16606)
+-- Name: products; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.products (
+    id integer NOT NULL,
+    store_id integer,
+    name character varying(255) NOT NULL,
+    original_price numeric(10,2) NOT NULL,
+    discount_price numeric(10,2) NOT NULL,
+    expiry_date date NOT NULL,
+    status character varying(50) DEFAULT 'available'::character varying,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    image_url character varying(255),
+    quantity integer DEFAULT 1
+);
+
+
+ALTER TABLE public.products OWNER TO postgres;
+
+--
+-- TOC entry 223 (class 1259 OID 16605)
+-- Name: products_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.products_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.products_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5059 (class 0 OID 0)
+-- Dependencies: 223
+-- Name: products_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.products_id_seq OWNED BY public.products.id;
+
+
+--
+-- TOC entry 226 (class 1259 OID 16626)
+-- Name: reservations; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.reservations (
+    id integer NOT NULL,
+    buyer_id integer,
+    product_id integer,
+    status character varying(50) DEFAULT 'pending'::character varying,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    pin_code character varying(10),
+    quantity integer DEFAULT 1
+);
+
+
+ALTER TABLE public.reservations OWNER TO postgres;
+
+--
+-- TOC entry 225 (class 1259 OID 16625)
+-- Name: reservations_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.reservations_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.reservations_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5060 (class 0 OID 0)
+-- Dependencies: 225
+-- Name: reservations_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.reservations_id_seq OWNED BY public.reservations.id;
+
+
+--
+-- TOC entry 222 (class 1259 OID 16589)
+-- Name: stores; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.stores (
+    id integer NOT NULL,
+    owner_id integer,
+    name character varying(255) NOT NULL,
+    address character varying(255),
+    lat numeric(10,8),
+    lng numeric(11,8),
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    status character varying(20) DEFAULT 'pending'::character varying,
+    schedule character varying(100)
+);
+
+
+ALTER TABLE public.stores OWNER TO postgres;
+
+--
+-- TOC entry 221 (class 1259 OID 16588)
+-- Name: stores_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.stores_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.stores_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5061 (class 0 OID 0)
+-- Dependencies: 221
+-- Name: stores_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.stores_id_seq OWNED BY public.stores.id;
+
+
+--
+-- TOC entry 220 (class 1259 OID 16573)
+-- Name: users; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.users (
+    id integer NOT NULL,
+    email character varying(255) NOT NULL,
+    password character varying(255) NOT NULL,
+    role character varying(50) DEFAULT 'buyer'::character varying,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE public.users OWNER TO postgres;
+
+--
+-- TOC entry 219 (class 1259 OID 16572)
+-- Name: users_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.users_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.users_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5062 (class 0 OID 0)
+-- Dependencies: 219
+-- Name: users_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.users_id_seq OWNED BY public.users.id;
+
+
+--
+-- TOC entry 4877 (class 2604 OID 16609)
+-- Name: products id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.products ALTER COLUMN id SET DEFAULT nextval('public.products_id_seq'::regclass);
+
+
+--
+-- TOC entry 4881 (class 2604 OID 16629)
+-- Name: reservations id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.reservations ALTER COLUMN id SET DEFAULT nextval('public.reservations_id_seq'::regclass);
+
+
+--
+-- TOC entry 4874 (class 2604 OID 16592)
+-- Name: stores id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.stores ALTER COLUMN id SET DEFAULT nextval('public.stores_id_seq'::regclass);
+
+
+--
+-- TOC entry 4871 (class 2604 OID 16576)
+-- Name: users id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users ALTER COLUMN id SET DEFAULT nextval('public.users_id_seq'::regclass);
+
+
+--
+-- TOC entry 5051 (class 0 OID 16606)
+-- Dependencies: 224
+-- Data for Name: products; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.products (id, store_id, name, original_price, discount_price, expiry_date, status, created_at, image_url, quantity) FROM stdin;
+12	2	Paste Carbonara	60.00	35.00	2026-04-17	reserved	2026-04-15 10:43:24.517854	\N	0
+11	2	testmag	123.00	12.00	2026-04-23	reserved	2026-04-14 11:16:33.649639	\N	2
+14	3	test	-10.00	-5.00	2026-04-30	reserved	2026-04-21 09:39:24.503109	\N	2
+13	3	Placita cu Dovelac	10.00	71.00	2026-04-22	reserved	2026-04-21 09:36:34.787147	\N	2
+15	3	Test	25.00	10.00	2026-04-23	expired	2026-04-21 09:41:24.930331	\N	1
+16	3	Good Pasta	70.00	45.00	2026-04-23	expired	2026-04-21 09:49:55.619672	\N	1
+17	3	Good Pasta	70.00	45.00	2026-04-23	expired	2026-04-21 09:50:33.107726	\N	1
+18	3	Good Pasta	33.00	12.00	2026-04-22	expired	2026-04-21 09:53:17.378143	\N	1
+19	3	test	123.00	12.00	2026-04-22	expired	2026-04-21 09:56:48.350073	\N	1
+20	2	Puzza	35.00	20.00	2026-04-23	expired	2026-04-21 10:01:28.903373	\N	1
+21	3	Pasta Test	100.00	50.00	2026-05-25	expired	2026-05-24 08:18:43.685737	/uploads/1779599923648-Carbonara.jpg	3
+22	2	Paste Carbonara	54.00	30.00	2026-05-29	expired	2026-05-28 09:33:57.780582	/uploads/1779950037735-Carbonara.jpg	2
+23	4	Placinta cu Dovleac	10.00	6.00	2026-05-29	expired	2026-05-28 10:27:31.572097	/uploads/1779953251525-placinta cu dovleac.jpg	5
+\.
+
+
+--
+-- TOC entry 5053 (class 0 OID 16626)
+-- Dependencies: 226
+-- Data for Name: reservations; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.reservations (id, buyer_id, product_id, status, created_at, pin_code, quantity) FROM stdin;
+14	3	12	completed	2026-05-22 13:35:45.472679	5120	1
+10	1	11	expired	2026-04-14 11:20:36.851158	3995	1
+12	4	14	expired	2026-04-21 09:40:40.520324	6295	1
+13	4	13	expired	2026-04-21 09:40:43.000456	3404	1
+15	3	23	completed	2026-06-14 09:48:03.738792	7088	1
+16	3	23	expired	2026-06-20 10:06:57.045793	4330	1
+\.
+
+
+--
+-- TOC entry 5049 (class 0 OID 16589)
+-- Dependencies: 222
+-- Data for Name: stores; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.stores (id, owner_id, name, address, lat, lng, created_at, status, schedule) FROM stdin;
+2	2	Test Store	Test Street	44.45000000	26.10250000	2026-04-14 11:16:17.668589	approved	\N
+3	4	TestStore2	Bulevardul Mamaia	44.19377625	28.64956230	2026-04-21 09:36:07.299996	approved	\N
+4	5	Cofetăria Christine	Strada George Valentin Bibescu 49, 077190 București	44.49125766	26.08485271	2026-05-28 10:24:30.470146	approved	10:00 - 19:00
+5	6	Real Store	Calea Floreasca nr. 246B, Sector 1, București	44.43543844	26.12493072	2026-06-14 10:01:16.342827	pending	08:00 - 20:00
+\.
+
+
+--
+-- TOC entry 5047 (class 0 OID 16573)
+-- Dependencies: 220
+-- Data for Name: users; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.users (id, email, password, role, created_at) FROM stdin;
+2	seller@test.ro	$2b$10$7ZnkQ8zGL9VV/iqBiUtEouewHFsgy1uuoKFKcdz8AmAeFL74eFoqe	seller	2026-03-23 09:18:21.657679
+3	buyer@test.com	$2b$10$z/RxSnL4jho.U3nXK/KS9OiiXrOSS/6Sy4be8mc7Pougr.cL9XvAq	buyer	2026-04-14 11:21:38.830239
+4	seller1@test.com	$2b$10$SmQOPhi4grxfRPj6Zaxk9..zK7OMN/njgH9yW5Ie4DY/H8k/NP8ey	seller	2026-04-21 09:34:13.383495
+1	admin@restaurant.ro	$2b$10$NOviPEmkNkr3Gag5FdCJ5.fjEc065wLgBA7CxNjpLn8dbXxYQ5izq	admin	2026-03-21 09:20:15.673223
+5	New@seller.com	$2b$10$uxl6uavkiOkophNBG2XiPujufJl4cSLGo087LdMWVe/d8zcBn32qe	seller	2026-05-28 10:18:26.127839
+6	fakestore@fake.com	$2b$10$G8q1A7fMTTO8f00DsfYII.yh/7UV24LG2hCbIYmEgaH.fbJRcdVjC	seller	2026-06-14 09:57:23.874871
+\.
+
+
+--
+-- TOC entry 5063 (class 0 OID 0)
+-- Dependencies: 223
+-- Name: products_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.products_id_seq', 23, true);
+
+
+--
+-- TOC entry 5064 (class 0 OID 0)
+-- Dependencies: 225
+-- Name: reservations_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.reservations_id_seq', 16, true);
+
+
+--
+-- TOC entry 5065 (class 0 OID 0)
+-- Dependencies: 221
+-- Name: stores_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.stores_id_seq', 5, true);
+
+
+--
+-- TOC entry 5066 (class 0 OID 0)
+-- Dependencies: 219
+-- Name: users_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.users_id_seq', 6, true);
+
+
+--
+-- TOC entry 4892 (class 2606 OID 16618)
+-- Name: products products_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.products
+    ADD CONSTRAINT products_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4894 (class 2606 OID 16634)
+-- Name: reservations reservations_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.reservations
+    ADD CONSTRAINT reservations_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4890 (class 2606 OID 16599)
+-- Name: stores stores_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.stores
+    ADD CONSTRAINT stores_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4886 (class 2606 OID 16587)
+-- Name: users users_email_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_email_key UNIQUE (email);
+
+
+--
+-- TOC entry 4888 (class 2606 OID 16585)
+-- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4896 (class 2606 OID 16619)
+-- Name: products products_store_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.products
+    ADD CONSTRAINT products_store_id_fkey FOREIGN KEY (store_id) REFERENCES public.stores(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 4897 (class 2606 OID 16635)
+-- Name: reservations reservations_buyer_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.reservations
+    ADD CONSTRAINT reservations_buyer_id_fkey FOREIGN KEY (buyer_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 4898 (class 2606 OID 16640)
+-- Name: reservations reservations_product_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.reservations
+    ADD CONSTRAINT reservations_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.products(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 4895 (class 2606 OID 16600)
+-- Name: stores stores_owner_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.stores
+    ADD CONSTRAINT stores_owner_id_fkey FOREIGN KEY (owner_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+-- Completed on 2026-06-26 09:11:53
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict kd1ESDuQZLYwgfMqhWmmhzB66qQoSEjKppuve6HgRLn0LaevgvbYI8v4Ej8Ax87
+
+-- Completed on 2026-06-26 09:11:53
+
+--
+-- PostgreSQL database cluster dump complete
+--
+
